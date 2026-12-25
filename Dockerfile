@@ -3,6 +3,8 @@ ENV NODE_ENV=production PORT=3000 DATA_DIR=/data
 WORKDIR /app
 # bundle.tar.gz holds server/ and public/; ADD unpacks local tar archives
 ADD bundle.tar.gz /app/
+# Ward Kelabu ships in its own archives (each under 4 MB)
+ADD ward-kelabu-1.tar.gz ward-kelabu-2.tar.gz ward-kelabu-3.tar.gz /app/
 RUN mkdir -p /data && chown -R node:node /data
 USER node
 EXPOSE 3000
