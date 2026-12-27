@@ -1,0 +1,144 @@
+[
+ {
+  "game": "rumah-api",
+  "pressed": [
+   [
+    "Start"
+   ],
+   49
+  ],
+  "failed": []
+ },
+ {
+  "game": "ward-kelabu",
+  "pressed": [
+   [
+    "Answer the call"
+   ],
+   115
+  ],
+  "failed": []
+ },
+ {
+  "game": "sumibi-yakiniku",
+  "pressed": [
+   [
+    "Yakiniku \u00b7 \u00c0 la carte\nOrder what you lik",
+    "Dine solo"
+   ],
+   27
+  ],
+  "failed": []
+ },
+ {
+  "game": "redline-ovals",
+  "pressed": [
+   [
+    "Race",
+    "Race solo"
+   ],
+   97
+  ],
+  "failed": []
+ },
+ {
+  "game": "dead-shift",
+  "pressed": [
+   [
+    "Play solo (3 bots)"
+   ],
+   47
+  ],
+  "failed": []
+ },
+ {
+  "game": "dead-shift-daybreak",
+  "pressed": [
+   [
+    "Play solo (3 bots)"
+   ],
+   44
+  ],
+  "failed": []
+ },
+ {
+  "game": "hdb-siege",
+  "pressed": [
+   [
+    "Play solo"
+   ],
+   36
+  ],
+  "failed": []
+ },
+ {
+  "game": "fast-rope",
+  "pressed": [
+   [
+    "Play solo"
+   ],
+   63
+  ],
+  "failed": []
+ },
+ {
+  "game": "bridge-breach",
+  "pressed": [
+   [
+    "Play solo"
+   ],
+   76
+  ],
+  "failed": []
+ },
+ {
+  "game": "medic-whoosh",
+  "pressed": [
+   [
+    "Deploy"
+   ],
+   81
+  ],
+  "failed": []
+ },
+ {
+  "game": "blue-water-medic",
+  "pressed": [
+   [
+    "Start campaign"
+   ],
+   297
+  ],
+  "failed": []
+ },
+ {
+  "game": "needle-d",
+  "pressed": [
+   [
+    "Practice"
+   ],
+   106
+  ],
+  "failed": []
+ },
+ {
+  "game": "pack-it",
+  "pressed": [
+   [
+    "Practice"
+   ],
+   302
+  ],
+  "failed": []
+ },
+ {
+  "game": "iron-dusk",
+  "pressed": [
+   [
+    "Deploy"
+   ],
+   85
+  ],
+  "failed": []
+ }
+]
