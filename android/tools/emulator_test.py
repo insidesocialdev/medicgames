@@ -3,7 +3,7 @@
 import json, pathlib, re, subprocess, sys, time
 A = pathlib.Path(__file__).resolve().parents[1]; G = json.loads((A/'games.json').read_text())
 APKS, OUT = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]); OUT.mkdir(parents=True, exist_ok=True)
-only = sys.argv[3].split(',') if len(sys.argv) > 3 and sys.argv[3] else list(G)
+only = sys.argv[3].split(',') if len(sys.argv) > 3 and sys.argv[3][:2] != '--' else list(G)
 def adb(*a, t=90):
     try: return subprocess.run(['adb', *a], capture_output=True, timeout=t).stdout.decode('utf-8', 'replace')
     except subprocess.TimeoutExpired: return 'TIMEOUT'
@@ -38,14 +38,20 @@ def play(slug, pkg, act, ok):
             t = ev(J); pressed += [t] if t else []; time.sleep(3)
         n = ev("new Promise(r=>{var n=0,t=performance.now();(function f(){n++;performance.now()-t<10000?requestAnimationFrame(f):r(n)})()})"); ws.close()
     except Exception as e: print('play', slug, repr(e), flush=True)
-    time.sleep(6); shot(slug + '_5play'); L = log(); (OUT/f'{slug}_play.log').write_text(L)
+    time.sleep(12); shot(slug + '_5play'); L = log(); (OUT/f'{slug}_play.log').write_text(L)
+    
+    if '--shots' in sys.argv: sh('input', 'keyevent', 'BACK'); time.sleep(2); shot(slug + '_3back')
     ok('plays', pressed and n > 5 and focused(pkg)); ok('no errors while playing', 'Uncaught' not in L and 'FATAL' not in L and 'renderer gone' not in L)
     adb('uninstall', pkg); return pressed, n
-rows, bad = [], 0
+rows, bad, api = [], 0, int(sh('getprop', 'ro.build.version.sdk'))
 for slug in only:
     g, pkg, R = G[slug], 'com.thealifbata.' + G[slug]['id'], {}
     act = f'{pkg}/com.thealifbata.shell.MainActivity'
     def ok(k, v): R[k] = bool(v)
+    if '--shots' in sys.argv:  # quick picture run: old-engine message, or the game being played
+        if api < 30:
+            adb('install', '-r', str(APKS/f'{slug}.apk'), t=240); sh('am', 'start', '-W', '-n', act); time.sleep(6); shot(slug + '_1menu'); adb('uninstall', pkg); continue
+        rows.append(dict(game=slug, pressed=play(slug, pkg, act, ok), failed=[k for k, v in R.items() if not v])); print(rows[-1], flush=True); continue
     adb('logcat', '-c'); apk = APKS/f'{slug}.apk'
     ok('install', 'Success' in adb('install', '-r', str(apk), t=240))
     sh('cmd', 'connectivity', 'airplane-mode', 'enable')                                  # first launch with no signal at all
