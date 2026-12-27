@@ -1,0 +1,16 @@
+{
+ "rumah-api":      {"id":"rumahapi",      "name":"Rumah Api",      "orient":"fullUser",        "online":false, "c1":"#b5622a","c2":"#3a1a10"},
+ "ward-kelabu":    {"id":"wardkelabu",    "name":"Ward Kelabu",    "orient":"fullUser",        "online":false, "c1":"#1c2a25","c2":"#050807"},
+ "sumibi-yakiniku":{"id":"sumibi",        "name":"Sumibi",         "orient":"fullUser",        "online":true,  "c1":"#7a2a10","c2":"#1a0e08"},
+ "redline-ovals":  {"id":"redlineovals.mobile","name":"Redline Ovals","orient":"userLandscape","online":true,  "c1":"#5a1010","c2":"#120b0b"},
+ "dead-shift":     {"id":"deadshift",     "name":"Dead Shift",     "orient":"userLandscape",   "online":true,  "c1":"#2a3a10","c2":"#0a0d06"},
+ "dead-shift-daybreak":{"id":"daybreak",  "name":"Dead Shift: Daybreak","orient":"userLandscape","online":true,"c1":"#6a4a10","c2":"#1a1206"},
+ "hdb-siege":      {"id":"hdbsiege",      "name":"HDB Siege",      "orient":"userLandscape",   "online":true,  "c1":"#3a2a1a","c2":"#0d1a2b"},
+ "fast-rope":      {"id":"fastrope",      "name":"Fast Rope",      "orient":"userLandscape",   "online":true,  "c1":"#1a3a4a","c2":"#0b1622"},
+ "bridge-breach":  {"id":"bridgebreach",  "name":"Bridge Breach",  "orient":"userLandscape",   "online":true,  "c1":"#4a1a1a","c2":"#0b1622"},
+ "medic-whoosh":   {"id":"medicwhoosh",   "name":"Medic Whoosh!",  "orient":"userLandscape",   "online":true,  "c1":"#1a4a3a","c2":"#0b1622"},
+ "blue-water-medic":{"id":"bluewatermedic","name":"Blue Water Medic","orient":"fullUser",      "online":true,  "c1":"#0d3a5a","c2":"#071321"},
+ "needle-d":       {"id":"needled",       "name":"Needle D",       "orient":"fullUser",        "online":true,  "c1":"#0d4a5a","c2":"#071321"},
+ "pack-it":        {"id":"packit",        "name":"Pack It",        "orient":"fullUser",        "online":true,  "c1":"#5a0d12","c2":"#1a0708"},
+ "iron-dusk":      {"id":"irondusk",      "name":"Iron Dusk",      "orient":"userLandscape",   "online":true,  "c1":"#5a4020","c2":"#1a1208"}
+}

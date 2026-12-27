@@ -1,0 +1,61 @@
+name: Android games
+on:
+  push: { branches: [android-apps] }
+permissions: { contents: read }
+concurrency: { group: android, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - run: pip install --break-system-packages pillow && python3 android/tools/prepare.py .
+      - name: Build unsigned store bundles
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" >/dev/null || true
+          cd android && gradle --no-daemon bundleRelease lintRumahapiRelease
+          mkdir -p ../out/aab && for f in app/build/outputs/bundle/*/*.aab; do cp $f ../out/aab/; done; ls -la ../out/aab
+      - name: Make installable test copies from the bundles, as Google Play does
+        run: |
+          curl -fsSL -o bt.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          keytool -genkeypair -keystore ci.jks -alias ci -storepass citest1 -keypass citest1 -keyalg RSA -keysize 2048 -validity 60 -dname "CN=CI test only"
+          python3 - <<'P'
+          import json,subprocess,zipfile,pathlib,shutil
+          pathlib.Path('out/apk').mkdir(parents=True)
+          for s in json.load(open('android/games.json')):
+              a=f"out/aab/app-{s.replace('-','')}-release.aab"
+              subprocess.run(['java','-jar','bt.jar','validate',f'--bundle={a}'],check=True,stdout=subprocess.DEVNULL)
+              subprocess.run(['java','-jar','bt.jar','build-apks',f'--bundle={a}','--output=t.apks','--overwrite','--mode=universal','--ks=ci.jks','--ks-key-alias=ci','--ks-pass=pass:citest1','--key-pass=pass:citest1'],check=True)
+              open(f'out/apk/{s}.apk','wb').write(zipfile.ZipFile('t.apks').read('universal.apk'))
+          P
+          B=$ANDROID_HOME/build-tools/36.0.0; for f in out/apk/*.apk; do $B/aapt2 dump badging $f | grep -E "^package|targetSdk|uses-permission" | tr '\n' ' '; echo; $B/zipalign -c 4 $f; done
+      - uses: actions/upload-artifact@v4
+        with: { name: bundles, path: out, retention-days: 7 }
+  emulator:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy: { fail-fast: false, matrix: { include: [ { api: 29, target: google_apis }, { api: 36, target: google_apis } ] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: bundles, path: out }
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6G
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 android/tools/emulator_test.py out/apk results
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: results-api${{ matrix.api }}, path: results, retention-days: 7 }

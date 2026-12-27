@@ -1,0 +1,45 @@
+import groovy.json.JsonSlurper
+plugins { id 'com.android.application' }
+
+def games = new JsonSlurper().parse(rootProject.file('games.json'))
+def flavor = { String slug -> slug.replace('-', '') }
+
+android {
+    namespace 'com.thealifbata.shell'
+    compileSdk 36
+    defaultConfig {
+        minSdk 26
+        targetSdk 36
+        // raise BOTH for every upload to Google Play
+        versionCode 1
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        // Test signing only. The real upload key never enters this repository.
+        ci { storeFile file(System.getenv('CI_KEYSTORE') ?: 'none'); storePassword 'citest1'; keyAlias 'ci'; keyPassword 'citest1' }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('CI_KEYSTORE')) signingConfig signingConfigs.ci
+        }
+    }
+    flavorDimensions 'game'
+    productFlavors {
+        games.each { slug, g ->
+            create(flavor(slug)) {
+                dimension 'game'
+                applicationId 'com.thealifbata.' + g.id
+                resValue 'string', 'app_name', g.name
+                buildConfigField 'String', 'SLUG', "\"${slug}\""
+                manifestPlaceholders = [orient: g.orient]
+            }
+        }
+    }
+    buildFeatures { buildConfig true; resValues true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // audio must stay uncompressed so it can be read from the package directly
+    androidResources { noCompress 'mp3', 'webp', 'woff2' }
+    bundle { language { enableSplit false } }
+    lint { checkReleaseBuilds true; abortOnError true; disable 'SetJavaScriptEnabled', 'GradleDependency', 'AndroidGradlePluginVersion', 'DiscouragedApi', 'SourceLockedOrientationActivity', 'IconLauncherShape', 'MonochromeLauncherIcon' }
+}

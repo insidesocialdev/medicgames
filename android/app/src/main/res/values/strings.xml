@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leave_title">Leave the game?</string>
+    <string name="leave">Leave</string>
+    <string name="stay">Keep playing</string>
+    <string name="broken_title">The game stopped</string>
+    <string name="broken_text">Your phone ran low on memory. Close some other apps, then try again.</string>
+    <string name="webview_title">Update needed</string>
+    <string name="webview_text">This game needs Android System WebView. Update or enable it in the Play Store, then open the game again.</string>
+    <string name="retry">Try again</string>
+    <string name="close">Close</string>
+</resources>
