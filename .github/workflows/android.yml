@@ -73,6 +73,6 @@ jobs:
       - name: Save unsigned bundles and test evidence to the android-builds branch (replaced each time)
         run: |
           sudo apt-get install -y -q imagemagick >/dev/null
-          mkdir new && cp -r dl/bundles/aab new/ && for d in dl/results-*; do n=$(basename $d); mkdir new/$n; cp $d/*.json $d/*.txt $d/*.log new/$n/ || true; for f in $d/*.png; do convert $f -resize 700x700 -quality 80 new/$n/$(basename $f .png).jpg || true; done; done
+          mkdir new && cp -r dl/bundles/aab new/ && mkdir new/apk && cp $(ls dl/bundles/apk/*.apk | grep -v debug) new/apk/ && for d in dl/results-*; do n=$(basename $d); mkdir new/$n; cp $d/*.json $d/*.txt $d/*.log new/$n/ || true; for f in $d/*.png; do convert $f -resize 700x700 -quality 80 new/$n/$(basename $f .png).jpg || true; done; done
           cd new && git init -q -b android-builds && git add -A && git -c user.name=github-actions -c user.email=github-actions@github.com commit -q -m "Build ${GITHUB_SHA::7}"
           git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" android-builds
