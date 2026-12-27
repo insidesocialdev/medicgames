@@ -6,6 +6,7 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
 import android.graphics.Color;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
@@ -36,12 +37,16 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** One full-screen game. Every game file is read from inside the app; only co-op and scores use the network. */
 public class MainActivity extends Activity {
     private static final String TAG = "TABTGame";
     private static final String HOST = "medicgames.thealifbata.com";
     private static final String START = "https://" + HOST + "/games/" + BuildConfig.SLUG + "/";
+
+    private static final int MIN_ENGINE = 88; // January 2021
 
     private FrameLayout root;
     private WebView web;
@@ -69,8 +74,14 @@ public class MainActivity extends Activity {
             web = new WebView(this);
         } catch (RuntimeException e) { // WebView is missing, disabled or being updated
             Log.e(TAG, "no webview", e);
-            show(new AlertDialog.Builder(this).setTitle(R.string.webview_title).setMessage(R.string.webview_text)
-                    .setCancelable(false).setPositiveButton(R.string.close, (d, w) -> finish()));
+            askUpdate();
+            return;
+        }
+        if (engine() < MIN_ENGINE) { // the games use features older engines lack; they would show a blank screen
+            Log.w(TAG, "webview too old: " + engine());
+            web.destroy();
+            web = null;
+            askUpdate();
             return;
         }
         WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0);
@@ -104,6 +115,22 @@ public class MainActivity extends Activity {
         web.loadUrl(START);
     }
 
+    private int engine() { // Chrome version inside the WebView; unknown engines are allowed through
+        Matcher m = Pattern.compile("Chrome/(\\d+)").matcher(String.valueOf(web.getSettings().getUserAgentString()));
+        return m.find() ? Integer.parseInt(m.group(1)) : MIN_ENGINE;
+    }
+
+    private void askUpdate() {
+        PackageInfo p = WebView.getCurrentWebViewPackage();
+        String id = p != null ? p.packageName : "com.google.android.webview";
+        show(new AlertDialog.Builder(this).setTitle(R.string.webview_title).setMessage(R.string.webview_text).setCancelable(false)
+                .setPositiveButton(R.string.update, (d, w) -> {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + id))); }
+                    catch (RuntimeException e) { Log.w(TAG, "no store"); }
+                    finish();
+                }).setNegativeButton(R.string.close, (d, w) -> finish()));
+    }
+
     private final class Client extends WebViewClient {
         @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
             Uri u = r.getUrl();
@@ -119,7 +146,7 @@ public class MainActivity extends Activity {
                 boolean text = type.startsWith("text/") || type.endsWith("json");
                 return new WebResourceResponse(type, text ? "utf-8" : null, 200, "OK", h, getAssets().open("www" + path));
             } catch (IOException e) {
-                Log.w(TAG, "missing " + path);
+                if (!path.equals("/favicon.ico")) Log.w(TAG, "missing " + path);
                 return blocked();
             }
         }

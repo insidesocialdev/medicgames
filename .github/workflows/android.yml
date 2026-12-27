@@ -17,7 +17,7 @@ jobs:
       - name: Build unsigned store bundles
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" >/dev/null || true
-          cd android && gradle --no-daemon bundleRelease lintRumahapiRelease
+          cd android && gradle --no-daemon bundleRelease assembleDebug lintRumahapiRelease
           mkdir -p ../out/aab && for f in app/build/outputs/bundle/*/*.aab; do cp $f ../out/aab/; done; ls -la ../out/aab
       - name: Make installable test copies from the bundles, as Google Play does
         run: |
@@ -31,19 +31,21 @@ jobs:
               subprocess.run(['java','-jar','bt.jar','validate',f'--bundle={a}'],check=True,stdout=subprocess.DEVNULL)
               subprocess.run(['java','-jar','bt.jar','build-apks',f'--bundle={a}','--output=t.apks','--overwrite','--mode=universal','--ks=ci.jks','--ks-key-alias=ci','--ks-pass=pass:citest1','--key-pass=pass:citest1'],check=True)
               open(f'out/apk/{s}.apk','wb').write(zipfile.ZipFile('t.apks').read('universal.apk'))
+              n=s.replace('-','');shutil.copy(f'android/app/build/outputs/apk/{n}/debug/app-{n}-debug.apk',f'out/apk/{s}-debug.apk')
           P
-          B=$ANDROID_HOME/build-tools/36.0.0; for f in out/apk/*.apk; do $B/aapt2 dump badging $f | grep -E "^package|targetSdk|uses-permission" | tr '\n' ' '; echo; $B/zipalign -c 4 $f; done
+          B=$ANDROID_HOME/build-tools/36.0.0; for f in $(ls out/apk/*.apk | grep -v debug); do $B/aapt2 dump badging $f | grep -E "^package|targetSdk|uses-permission" | tr '\n' ' '; echo; $B/zipalign -c 4 $f; done
       - uses: actions/upload-artifact@v4
         with: { name: bundles, path: out, retention-days: 7 }
   emulator:
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 90
-    strategy: { fail-fast: false, matrix: { include: [ { api: 29, target: google_apis }, { api: 36, target: google_apis } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { api: 29, target: google_apis }, { api: 31, target: google_apis }, { api: 36, target: google_apis } ] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: bundles, path: out }
+      - run: pip install --break-system-packages websocket-client
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -59,3 +61,17 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "results-api${{ matrix.api }}", path: results, retention-days: 7 }
+  collect:
+    needs: [build, emulator]
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dl }
+      - name: Save unsigned bundles and test evidence to the android-builds branch (replaced each time)
+        run: |
+          mkdir new && cp -r dl/bundles/aab new/ && for d in dl/results-*; do n=$(basename $d); mkdir new/$n; cp $d/*.json $d/*.txt $d/*.log new/$n/ || true; for f in $d/*.png; do convert $f -resize 700x700 -quality 80 new/$n/$(basename $f .png).jpg || true; done; done
+          cd new && git init -q -b android-builds && git add -A && git -c user.name=github-actions -c user.email=github-actions@github.com commit -q -m "Build ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" android-builds

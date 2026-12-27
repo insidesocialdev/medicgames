@@ -1,0 +1,4 @@
+// Presses whatever moves the game forward: start button, briefing, tutorial. Returns what was pressed.
+(function(){var W=[/^answer the call/i,/^play solo/i,/^deploy/i,/^start race/i,/^(start|begin|go|race)( |$|!)/i,/la carte/i,/^dine solo/i,/^practi[cs]e$/i,/^(continue|next|skip|got it|ok|let's|understood|close)/i];
+var els=[].slice.call(document.querySelectorAll('button,[role=button],.card,.btn,a.btn')).filter(function(e){var r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>8&&r.height>8&&c.visibility!='hidden'&&!e.disabled&&e.offsetParent!==null||c.position=='fixed'&&r.width>8});
+for(var i=0;i<W.length;i++)for(var j=0;j<els.length;j++){var t=(els[j].innerText||'').trim();if(W[i].test(t)&&!(window.__p=window.__p||{})[t]){window.__p[t]=1;els[j].scrollIntoView();els[j].click();return t.slice(0,40)}}return ''})()
