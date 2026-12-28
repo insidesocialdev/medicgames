@@ -7,6 +7,8 @@ ADD bundle.tar.gz /app/
 ADD ward-kelabu-1.tar.gz ward-kelabu-2.tar.gz ward-kelabu-3.tar.gz /app/
 # Rumah Api
 ADD rumah-api.tar.gz /app/
+# Nyamuk and Lalat (3D mosquito and fly games)
+ADD nyamuk.tar.gz lalat.tar.gz /app/
 RUN mkdir -p /data && chown -R node:node /data
 USER node
 EXPOSE 3000
