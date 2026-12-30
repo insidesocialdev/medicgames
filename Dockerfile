@@ -11,6 +11,8 @@ ADD rumah-api.tar.gz /app/
 ADD nyamuk.tar.gz lalat.tar.gz /app/
 # Void Deck FC (3D void deck football)
 ADD voiddeck.tar.gz /app/
+# Kucing Kampung (3D kampung cat adventure)
+ADD kucing.tar.gz /app/
 RUN mkdir -p /data && chown -R node:node /data
 USER node
 EXPOSE 3000
