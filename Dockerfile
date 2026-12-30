@@ -9,6 +9,8 @@ ADD ward-kelabu-1.tar.gz ward-kelabu-2.tar.gz ward-kelabu-3.tar.gz /app/
 ADD rumah-api.tar.gz /app/
 # Nyamuk and Lalat (3D mosquito and fly games)
 ADD nyamuk.tar.gz lalat.tar.gz /app/
+# Void Deck FC (3D void deck football)
+ADD voiddeck.tar.gz /app/
 RUN mkdir -p /data && chown -R node:node /data
 USER node
 EXPOSE 3000
