@@ -13,6 +13,8 @@ ADD nyamuk.tar.gz lalat.tar.gz /app/
 ADD voiddeck.tar.gz /app/
 # Kucing Kampung (3D kampung cat adventure)
 ADD kucing.tar.gz /app/
+# Two Medics (3D EMT airway, IV and IO trainer)
+ADD two-medics.tar.gz /app/
 RUN mkdir -p /data && chown -R node:node /data
 USER node
 EXPOSE 3000

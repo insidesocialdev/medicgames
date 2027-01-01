@@ -6,6 +6,7 @@ Game server for TheAlifBaTa tactical and combat-medic browser games.
 - `public/` static site: portal page plus each game in `public/games/<slug>/`
 - `public/shim.js` stands in for the Claude artifact runtime (room relay, leaderboard, user id), so the same game files run on this domain
 - `server/server.js` Node 22, no npm dependencies: static files, WebSocket room relay at `/ws`, leaderboard API at `/api/scores`, health check at `/healthz`
+- `two-medics.tar.gz`: Two Medics, 3D airway, IV and IO trainer for one or two players
 - Scores are stored in `/data/scores.json`; mount `/data` as a persistent volume
 
 ## Deploy (Coolify)
